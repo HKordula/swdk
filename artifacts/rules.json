@@ -1,0 +1,71 @@
+[
+  {
+    "id": "R1",
+    "name": "Nadmierne obciążenie dochodu kwotą kredytu",
+    "priority": 100,
+    "conditions": [
+      { "field": "loan_percent_income", "op": ">", "value": 0.50 }
+    ],
+    "action": {
+      "override_risk": "Bad",
+      "recommendation": "Rekomendacja negatywna (odrzucenie wniosku)"
+    },
+    "reason": "Kwota wnioskowanego kredytu przekracza 50% rocznego dochodu klienta."
+  },
+  {
+    "id": "R2",
+    "name": "Wcześniejsza niewypłacalność przy podwyższonym ryzyku",
+    "priority": 90,
+    "conditions": [
+      { "field": "cb_person_default_on_file", "op": "==", "value": "Y" },
+      { "field": "pd_default", "op": ">=", "value": 0.30 }
+    ],
+    "action": {
+      "override_risk": "Bad",
+      "recommendation": "Rekomendacja negatywna (historia niewypłacalności)"
+    },
+    "reason": "Klient posiada historyczny zapis niewypłacalności (default) przy prawdopodobieństwie niespłacenia >= 30%."
+  },
+  {
+    "id": "R3",
+    "name": "Strefa podwyższonej niepewności (średnie ryzyko)",
+    "priority": 70,
+    "conditions": [
+      { "field": "pd_default", "op": ">=", "value": 0.20 },
+      { "field": "pd_default", "op": "<", "value": 0.50 }
+    ],
+    "action": {
+      "override_risk": "Standard",
+      "recommendation": "Wymagana ręczna weryfikacja analityka"
+    },
+    "reason": "Oszacowane prawdopodobieństwo niespłacenia (PD) mieści się w przedziale 20%–50%."
+  },
+  {
+    "id": "R4",
+    "name": "Krótki staż pracy przy istotnym zadłużeniu",
+    "priority": 60,
+    "conditions": [
+      { "field": "person_emp_length", "op": "<", "value": 1.0 },
+      { "field": "loan_percent_income", "op": ">", "value": 0.30 }
+    ],
+    "action": {
+      "override_risk": "Standard",
+      "recommendation": "Decyzja warunkowa (krótki staż zatrudnienia)"
+    },
+    "reason": "Staż zatrudnienia krótszy niż 1 rok przy kredycie przekraczającym 30% rocznego dochodu."
+  },
+  {
+    "id": "R5",
+    "name": "Pozytywna ocena bez zastrzeżeń",
+    "priority": 10,
+    "conditions": [
+      { "field": "ml_predicted_class", "op": "==", "value": "Good" },
+      { "field": "loan_percent_income", "op": "<=", "value": 0.50 }
+    ],
+    "action": {
+      "override_risk": "Good",
+      "recommendation": "Rekomendacja pozytywna"
+    },
+    "reason": "Niskie prawdopodobieństwo niespłacenia (PD < 20%) i brak naruszeń reguł ostrzegawczych."
+  }
+]
